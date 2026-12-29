@@ -179,13 +179,13 @@ function drawSky(c, s, t) {
 }
 /** Snow lying along the top of each widget. */
 function drawDrifts(canvas, widgets, depth) {
-  const k = 2, c = canvas.getContext('2d'), w = canvas.clientWidth, h = canvas.clientHeight, edge = h - 8, corner = 24;
+  const k = 2, c = canvas.getContext('2d'), w = canvas.clientWidth, h = canvas.clientHeight, corner = 24;
   canvas.width = w * k; canvas.height = h * k;
   c.scale(k, k);
-  const g = c.createLinearGradient(0, edge - 12, 0, edge + 2);
-  g.addColorStop(0, '#fff'); g.addColorStop(1, '#d3e0ea');
-  c.fillStyle = g;
-  widgets.forEach(({ x, width }) => {
+  widgets.forEach(({ x, y: edge, width }) => {
+    const g = c.createLinearGradient(0, edge - 12, 0, edge + 2);
+    g.addColorStop(0, '#fff'); g.addColorStop(1, '#d3e0ea');
+    c.fillStyle = g;
     const top = i => { const n = Math.min(i, width - i); return n >= corner ? edge : edge + corner - Math.sqrt(corner * corner - (corner - n) ** 2); };
     c.beginPath();
     for (let i = 9; i <= width - 9; i += 3) {

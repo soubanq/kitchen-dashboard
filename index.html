@@ -19,29 +19,13 @@
 <div id="photo"><img id="photoImg" alt=""><div id="gold"></div><div id="night"></div><div id="fog"><canvas width="128" height="128"></canvas><canvas width="128" height="128"></canvas><canvas width="128" height="128"></canvas></div><div id="photoShade"></div><canvas id="fx" width="720" height="540"></canvas></div>
 
 <main id="app">
-  <header>
-    <div>
+  <canvas id="drifts"></canvas>
+  <div id="left">
+    <header>
       <div id="date"></div>
       <div id="time"></div>
       <div id="cards"></div>
-    </div>
-    <div id="tools">
-      <button id="timerBtn" class="glass round" aria-label="Timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.500" r="7.500"/><path d="M12 13.500V9.500M9.500 3h5"/></svg></button>
-      <button id="settingsBtn" class="glass round" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.300"/><circle cx="9" cy="17" r="2.300"/></svg></button>
-    </div>
-  </header>
-
-  <div id="widgets">
-    <canvas id="drifts"></canvas>
-    <section id="weather" class="glass widget">
-      <h3 id="place"></h3>
-      <div id="temp"></div>
-      <svg id="wIcon" viewBox="0 0 48 48" aria-hidden="true"></svg>
-      <div id="wText"></div>
-      <div id="wRange"></div>
-      <div id="hours"></div>
-    </section>
-
+    </header>
     <section id="music" class="glass widget">
     <div id="signedOut" hidden>
       <h1>Music in the kitchen</h1>
@@ -69,7 +53,20 @@
       <div id="playlists"></div>
     </div>
     </section>
-
+  </div>
+  <div id="right">
+    <div id="tools">
+      <button id="timerBtn" class="glass round" aria-label="Timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.500" r="7.500"/><path d="M12 13.500V9.500M9.500 3h5"/></svg></button>
+      <button id="settingsBtn" class="glass round" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.300"/><circle cx="9" cy="17" r="2.300"/></svg></button>
+    </div>
+    <section id="weather" class="glass widget">
+      <h3 id="place"></h3>
+      <div id="temp"></div>
+      <svg id="wIcon" viewBox="0 0 48 48" aria-hidden="true"></svg>
+      <div id="wText"></div>
+      <div id="wRange"></div>
+      <div id="hours"></div>
+    </section>
     <section id="days" class="glass widget"></section>
   </div>
 </main>

@@ -84,6 +84,7 @@ function showMusic() {
   const on = Spotify.signedIn();
   $('signedOut').hidden = on;
   $('player').hidden = !on;
+  driftsDrawn = ''; // the widget may have changed height
   if (!on) {
     setText('signedOutText', !Spotify.clientId() ? 'Paste your Spotify Client ID in Settings, then connect.'
       : Spotify.expired() ? 'Spotify asks you to sign in again every six months. It only takes a moment.'
@@ -496,7 +497,7 @@ function updateSky() {
   const depth = !s.snow ? 0 : preview ? 1 : clamp(.4 + (Date.now() - store.get('snowSince')) / 1200000 * .6, .4, 1).toFixed(2);
   if (String(depth) !== driftsDrawn) {
     driftsDrawn = String(depth);
-    drawDrifts($('drifts'), depth ? Array.from(document.querySelectorAll('.widget')).map(w => ({ x: w.offsetLeft, width: w.offsetWidth })) : [], +depth);
+    drawDrifts($('drifts'), depth ? Array.from(document.querySelectorAll('.widget')).map(w => ({ x: w.offsetLeft, y: w.offsetTop, width: w.offsetWidth })) : [], +depth);
   }
   if (!moving && !document.hidden) { moving = true; requestAnimationFrame(frame); }
 }
