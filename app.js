@@ -294,6 +294,13 @@ function openSettings() {
     if (Spotify.signedIn()) add('Sign out of Spotify', () => { Spotify.signOut(); showMusic(); closeSheet(); }, ' danger');
     else if (Spotify.clientId()) add('Connect Spotify', () => Spotify.signIn());
     add($('photoImg').src ? 'Change photo' : 'Choose a family photo', () => $('photoFile').click());
+    add(store.get('full') ? 'Turn off full screen' : 'Full screen', () => {
+      const on = !store.get('full');
+      store.set('full', on || null);
+      closeSheet();
+      if (!on) return leaveFull();
+      goFull().catch(() => { store.set('full', null); toast("This iPad won't allow full screen here"); });
+    });
     add('Show the photo now', () => { closeSheet(); goIdle(); });
     const names = el('div', 'chips');
     Object.keys(PREVIEWS).forEach(n => { const b = el('button', 'chip', n); b.onclick = () => { preview = n; previewEnds = Date.now() + 20000; closeSheet(); updateSky(); }; names.appendChild(b); });
@@ -511,6 +518,19 @@ async function stayAwake() {
   if (lock || !navigator.wakeLock) return;
   try { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } catch (e) { lock = null; }
 }
+
+// ------------------------------------------------------------- full screen
+const root = document.documentElement;
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+/** Hides the iPad's top bar. Only allowed straight after a tap. */
+async function goFull() {
+  const ask = root.requestFullscreen || root.webkitRequestFullscreen;
+  if (!ask) throw new Error('unsupported');
+  await ask.call(root);
+}
+function leaveFull() { if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+// The iPad drops out of full screen whenever another app opens, so the next touch goes back in.
+document.addEventListener('pointerup', () => { if (store.get('full') && !isFull() && $('sheet').hidden) goFull().catch(() => {}); });
 
 // ----------------------------------------------------------------- running
 function tick() {
