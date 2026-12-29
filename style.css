@@ -15,7 +15,8 @@ p { color: var(--soft); }
 
 /* The photo, and the light and weather over it */
 #photo, #photoImg, #gold, #night, #fog, #photoShade, #fx { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-#photo { position: fixed; background: linear-gradient(155deg, #7d9fb5, rgb(var(--mid)) 45%, rgb(var(--deep))); overflow: hidden; }
+/* Runs past the bottom edge: from the Home Screen, iPads can report a screen shorter than it is and leave a dark strip. */
+#photo { position: fixed; height: calc(100vh + 3rem); background: linear-gradient(155deg, #7d9fb5, rgb(var(--mid)) 45%, rgb(var(--deep))); overflow: hidden; }
 #photoImg { object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity .6s; }
 .hasPhoto #photoImg { opacity: 1; }
 #photoShade { background: radial-gradient(ellipse 48% 44% at 6% 10%, rgba(0,0,0,.46), rgba(0,0,0,0)), linear-gradient(to bottom, rgba(0,0,0,.3), rgba(0,0,0,0) 12%), linear-gradient(to right, rgba(0,0,0,.2), rgba(0,0,0,0) 34%, rgba(0,0,0,0) 72%, rgba(0,0,0,.2)); }
@@ -31,12 +32,13 @@ p { color: var(--soft); }
 /* Frosted glass: --frost is a softened copy of the photo, lined up with the real one by app.js */
 .glass { --tint: 22,24,28; background-color: rgba(var(--tint),.5);
   background-image: linear-gradient(rgba(var(--tint),.5), rgba(var(--tint),.58)), var(--frost, none);
-  background-size: auto, 100vw 100vh; background-position: 0 0, var(--gx, 0) var(--gy, 0); background-repeat: no-repeat;
+  background-size: auto, var(--pw, 100vw) var(--ph, 100vh); background-position: 0 0, var(--gx, 0) var(--gy, 0); background-repeat: no-repeat;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.13), 0 1rem 3rem rgba(0,0,0,.18); }
 .widget { border-radius: 2.400rem; padding: 1.800rem; overflow: hidden; position: relative; min-width: 0; }
 
 /* Two columns down the sides, leaving the middle of the photo clear from top to bottom */
 #app { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: flex; justify-content: space-between; padding: max(3.200rem, env(safe-area-inset-top)) 2.400rem 2.400rem; }
+@media (display-mode: standalone) { #app { bottom: auto; height: 100vh; } }
 #left, #right { display: flex; flex-direction: column; min-height: 0; }
 #left { width: 30.500rem; }
 #right { width: 28rem; gap: 1.600rem; }
@@ -74,7 +76,7 @@ h3 { font-size: 1.700rem; font-weight: 600; }
 .hour b { font-size: 1.600rem; font-weight: 600; }
 
 /* Music */
-#music { margin-top: auto; background-image: linear-gradient(120deg, rgba(var(--art),.82), rgba(var(--tint),.55) 75%), linear-gradient(rgba(var(--tint),.4), rgba(var(--tint),.5)), var(--frost, none); background-size: auto, auto, 100vw 100vh; background-position: 0 0, 0 0, var(--gx, 0) var(--gy, 0); }
+#music { margin-top: auto; background-image: linear-gradient(120deg, rgba(var(--art),.82), rgba(var(--tint),.55) 75%), linear-gradient(rgba(var(--tint),.4), rgba(var(--tint),.5)), var(--frost, none); background-size: auto, auto, var(--pw, 100vw) var(--ph, 100vh); background-position: 0 0, 0 0, var(--gx, 0) var(--gy, 0); }
 #signedOut { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: .600rem .400rem; }
 h1 { font-size: 2.600rem; font-weight: 700; letter-spacing: -.02em; }
 #signedOut p { font-size: 1.700rem; margin: .600rem 0 2.200rem; }

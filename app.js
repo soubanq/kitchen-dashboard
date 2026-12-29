@@ -424,8 +424,10 @@ function showPhoto(blob) {
  */
 let frosted = '';
 function frost() {
-  const img = $('photoImg'), vw = window.innerWidth, vh = window.innerHeight;
+  const img = $('photoImg'), vw = $('photo').clientWidth, vh = $('photo').clientHeight;
   if (!img.naturalWidth) return;
+  document.documentElement.style.setProperty('--pw', vw + 'px');
+  document.documentElement.style.setProperty('--ph', vh + 'px');
   const k = Math.max(vw / img.naturalWidth, vh / img.naturalHeight), w = vw / k, h = vh / k;
   let from = document.createElement('canvas');
   from.width = 40; from.height = 30;
