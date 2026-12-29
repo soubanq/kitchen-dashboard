@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.spotify.com https://accounts.spotify.com https://api.open-meteo.com; img-src 'self' blob: data: https://*.scdn.co https://*.spotifycdn.com; style-src 'self' 'unsafe-inline'">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kitchen">
+<meta name="robots" content="noindex">
+<title>Kitchen</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="photo"><img id="photoImg" alt=""><div id="gold"></div><div id="night"></div><div id="fog"><canvas width="128" height="128"></canvas><canvas width="128" height="128"></canvas><canvas width="128" height="128"></canvas></div><div id="photoShade"></div><canvas id="fx" width="720" height="540"></canvas></div>
+
+<main id="app">
+  <header>
+    <div>
+      <div id="date"></div>
+      <div id="time"></div>
+      <div id="cards"></div>
+    </div>
+    <div id="tools">
+      <button id="timerBtn" class="glass round" aria-label="Timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.500" r="7.500"/><path d="M12 13.500V9.500M9.500 3h5"/></svg></button>
+      <button id="settingsBtn" class="glass round" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.300"/><circle cx="9" cy="17" r="2.300"/></svg></button>
+    </div>
+  </header>
+
+  <div id="widgets">
+    <canvas id="drifts"></canvas>
+    <section id="weather" class="glass widget">
+      <h3 id="place"></h3>
+      <div id="temp"></div>
+      <svg id="wIcon" viewBox="0 0 48 48" aria-hidden="true"></svg>
+      <div id="wText"></div>
+      <div id="wRange"></div>
+      <div id="hours"></div>
+    </section>
+
+    <section id="music" class="glass widget">
+    <div id="signedOut" hidden>
+      <h1>Music in the kitchen</h1>
+      <p id="signedOutText"></p>
+      <button id="connect" class="primary">Connect Spotify</button>
+    </div>
+    <div id="player" hidden>
+      <div id="nowPlaying">
+        <img id="art" alt="">
+        <div id="info">
+          <a id="track" href="spotify:"></a>
+          <div id="artist"></div>
+          <div id="bar"><i></i></div>
+          <div id="controls">
+            <button id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M19 5v14L8 12zM5 5h2.600v14H5z"/></svg></button>
+            <button id="play" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path id="playIcon" d="M7 4v16l13-8z"/></svg></button>
+            <button id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M5 5v14l11-7zM16.400 5H19v14h-2.600z"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div id="output">
+      <label id="volRow"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/></svg><input id="vol" type="range" min="0" max="100" aria-label="Volume"></label>
+      <button id="speaker"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.500"/><circle cx="12" cy="14.500" r="3.200"/><circle cx="12" cy="7.300" r="1"/></svg><span id="speakerName"></span></button>
+      </div>
+      <div id="playlists"></div>
+    </div>
+    </section>
+
+    <section id="days" class="glass widget"></section>
+  </div>
+</main>
+
+<div id="idle"><div id="idleBins"></div><div id="idleNext"></div><div id="idleMusic"></div><div id="idleWeather"></div></div>
+
+<div id="sheet" hidden><div id="sheetBox" role="dialog" aria-modal="true"></div></div>
+<div id="alarm" hidden><div id="alarmName"></div><div id="alarmText">Time's up</div><div><button id="alarmStop" class="primary">Stop</button><button id="alarmMore">2 more minutes</button></div></div>
+<div id="toast" role="status"></div>
+<input id="photoFile" type="file" accept="image/*" hidden>
+<script src="config.js"></script>
+<script src="spotify.js"></script>
+<script src="weather.js"></script>
+<script src="family.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
