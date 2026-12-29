@@ -67,6 +67,7 @@ function colourOf(img) {
 
 // ------------------------------------------------------------------- music
 let state = null, stateAt = 0, devices = [], artUrl = '', playlistsLoaded = false, pending = null, polling = 0, volTouched = 0;
+let musicNote = null, lastAnswer = 'not asked yet'; // what to say when there's no song, and the detail for Settings
 const COMMAND_ERRORS = {
   NO_ACTIVE_DEVICE: null, // opens the speaker list instead
   PREMIUM_REQUIRED: 'Spotify says this account needs Premium',
@@ -97,9 +98,9 @@ function showMusic() {
 }
 function render() {
   const item = state && state.item, playing = !!(state && state.is_playing);
-  setText('track', item ? item.name : 'Nothing playing');
+  setText('track', item ? item.name : musicNote ? musicNote[0] : 'Nothing playing');
   $('track').href = item && item.external_urls && item.external_urls.spotify || 'spotify:';
-  setText('artist', item ? (item.artists ? item.artists.map(a => a.name).join(', ') : item.show ? item.show.name : '') : 'Choose a playlist to start');
+  setText('artist', item ? (item.artists ? item.artists.map(a => a.name).join(', ') : item.show ? item.show.name : '') : musicNote ? musicNote[1] : 'Nothing is playing on your Spotify account');
   $('playIcon').setAttribute('d', playing ? 'M6.500 4h4v16h-4zM13.500 4h4v16h-4z' : 'M7 4v16l13-8z');
   const images = item && ((item.album && item.album.images) || item.images || (item.show && item.show.images)) || [];
   const url = images.length ? images[0].url : '';
@@ -136,7 +137,15 @@ async function poll() {
   let wait = 15000;
   if (Spotify.signedIn()) {
     try {
-      state = await Spotify.api('GET', '/me/player?additional_types=episode');
+      let now = await Spotify.api('GET', '/me/player?additional_types=episode');
+      lastAnswer = now ? `${now.is_playing ? 'playing' : 'paused'} on ${now.device ? now.device.name : 'an unnamed speaker'}, ${now.item ? 'song known' : 'no song given (' + now.currently_playing_type + ')'}` : 'nothing active';
+      if (!now || !now.item) { // Google speakers are sometimes missing from the first answer but not the second
+        const other = await Spotify.api('GET', '/me/player/currently-playing?additional_types=episode');
+        lastAnswer += other && other.item ? '; second check found a song' : '; second check found nothing';
+        if (other && other.item) now = { ...other, device: (now && now.device) || other.device || null };
+      }
+      state = now;
+      musicNote = state && state.is_playing && !state.item ? ['Playing', "Spotify hasn't said which song"] : null;
       stateAt = Date.now();
       if (state && state.device) {
         store.set('speaker', { id: state.device.id, name: state.device.name });
@@ -149,7 +158,13 @@ async function poll() {
       wait = state && state.is_playing ? Math.min(recent ? 5000 : 10000, Math.max(800, progress() + 700)) : recent ? 8000 : 30000;
       if (sheetPoll) wait = 3000;
     } catch (e) {
+      lastAnswer = `error ${e.status || ''} ${e.reason || e.message}`;
       if (!Spotify.signedIn()) showMusic();
+      else if (!state || Date.now() - stateAt > 60000) {
+        state = null;
+        musicNote = e.status === 429 ? ['Spotify is busy', 'It has asked us to wait. This will come back by itself'] : e.status ? ["Spotify didn't answer", 'Trying again shortly'] : ["Can't reach Spotify", 'Check the wifi'];
+        render();
+      }
       wait = e.status === 429 ? 60000 : 15000;
     }
   }
@@ -305,7 +320,8 @@ function openSettings() {
     const names = el('div', 'chips');
     Object.keys(PREVIEWS).forEach(n => { const b = el('button', 'chip', n); b.onclick = () => { preview = n; previewEnds = Date.now() + 20000; closeSheet(); updateSky(); }; names.appendChild(b); });
     box.append(row, el('p', 'note', 'Play a weather effect for 20 seconds'), names, el('p', 'note', 'Your photo and sign-ins stay on this iPad. Weather by Open-Meteo.'),
-      el('p', 'note', `Screen ${screen.width} x ${screen.height}, page ${window.innerWidth} x ${window.innerHeight} / ${root.clientHeight} / ${$('photo').clientHeight}${installed ? ', from its icon' : ''}`));
+      el('p', 'note', `Screen ${screen.width} x ${screen.height}, page ${window.innerWidth} x ${window.innerHeight} / ${root.clientHeight} / ${$('photo').clientHeight}${installed ? ', from its icon' : ''}`),
+      el('p', 'note', 'Spotify says: ' + lastAnswer));
   });
 }
 $('settingsBtn').onclick = openSettings;
