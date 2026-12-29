@@ -72,7 +72,7 @@ const Spotify = (() => {
     const text = await r.text();
     let j = null;
     try { j = text ? JSON.parse(text) : null; } catch (e) { /* some commands answer with plain text */ }
-    if (!r.ok) throw new SpotifyError(r.status, j && j.error && j.error.reason, j && j.error && j.error.message);
+    if (!r.ok) throw new SpotifyError(r.status, j && j.error && j.error.reason, (j && j.error && j.error.message) || text.trim().slice(0, 160)); // refusals often come as plain text
     return j;
   }
   return {

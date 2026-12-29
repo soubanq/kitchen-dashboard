@@ -140,8 +140,9 @@ async function poll() {
       let now = await Spotify.api('GET', '/me/player?additional_types=episode');
       lastAnswer = now ? `${now.is_playing ? 'playing' : 'paused'} on ${now.device ? now.device.name : 'an unnamed speaker'}, ${now.item ? 'song known' : 'no song given (' + now.currently_playing_type + ')'}` : 'nothing active';
       if (!now || !now.item) { // Google speakers are sometimes missing from the first answer but not the second
-        const other = await Spotify.api('GET', '/me/player/currently-playing?additional_types=episode');
-        lastAnswer += other && other.item ? '; second check found a song' : '; second check found nothing';
+        const other = await Spotify.api('GET', '/me/player/currently-playing?additional_types=episode')
+          .catch(e => { lastAnswer += `; second check refused (${e.status || ''} ${e.message})`; return null; });
+        if (!/refused/.test(lastAnswer)) lastAnswer += other && other.item ? '; second check found a song' : '; second check found nothing';
         if (other && other.item) now = { ...other, device: (now && now.device) || other.device || null };
       }
       state = now;
@@ -158,11 +159,13 @@ async function poll() {
       wait = state && state.is_playing ? Math.min(recent ? 5000 : 10000, Math.max(800, progress() + 700)) : recent ? 8000 : 30000;
       if (sheetPoll) wait = 3000;
     } catch (e) {
-      lastAnswer = `error ${e.status || ''} ${e.reason || e.message}`;
+      lastAnswer = `error ${e.status || ''} ${[e.reason, e.message].filter(Boolean).join(': ')}`;
       if (!Spotify.signedIn()) showMusic();
       else if (!state || Date.now() - stateAt > 60000) {
         state = null;
-        musicNote = e.status === 429 ? ['Spotify is busy', 'It has asked us to wait. This will come back by itself'] : e.status ? ["Spotify didn't answer", 'Trying again shortly'] : ["Can't reach Spotify", 'Check the wifi'];
+        musicNote = e.status === 429 ? ['Spotify is busy', 'It has asked us to wait. This will come back by itself'] : e.status === 403 ? /regist|allowlist|developer dashboard/i.test(e.message) ? ['Account not added yet', 'Add it under User Management in your Spotify app']
+            : /premium/i.test(e.message) ? ['Spotify needs Premium', 'Your Spotify app\'s owner needs an active Premium plan'] : ['Spotify said no', e.message]
+          : e.status ? ["Spotify didn't answer", 'Trying again shortly'] : ["Can't reach Spotify", 'Check the wifi'];
         render();
       }
       wait = e.status === 429 ? 60000 : 15000;
