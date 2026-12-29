@@ -16,8 +16,7 @@ p { color: var(--soft); }
 
 /* The photo, and the light and weather over it */
 #photo, #photoImg, #gold, #night, #fog, #photoShade, #fx { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-/* Runs past the bottom edge: from the Home Screen, iPads can report a screen shorter than it is and leave a dark strip. */
-#photo { position: fixed; height: calc(100vh + 3rem); background: linear-gradient(155deg, #7d9fb5, rgb(var(--mid)) 45%, rgb(var(--deep))); overflow: hidden; }
+#photo { position: fixed; background: linear-gradient(155deg, #7d9fb5, rgb(var(--mid)) 45%, rgb(var(--deep))); overflow: hidden; }
 #photoImg { object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity .6s; }
 .hasPhoto #photoImg { opacity: 1; }
 #photoShade { background: radial-gradient(ellipse 48% 44% at 6% 10%, rgba(0,0,0,.46), rgba(0,0,0,0)), linear-gradient(to bottom, rgba(0,0,0,.3), rgba(0,0,0,0) 12%), linear-gradient(to right, rgba(0,0,0,.2), rgba(0,0,0,0) 34%, rgba(0,0,0,0) 72%, rgba(0,0,0,.2)); }
@@ -39,7 +38,14 @@ p { color: var(--soft); }
 
 /* Two columns down the sides, leaving the middle of the photo clear from top to bottom */
 #app { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: flex; justify-content: space-between; padding: max(3.200rem, env(safe-area-inset-top)) 2.400rem 2.400rem; }
-@media (display-mode: standalone) { #app { bottom: auto; height: 100vh; } }
+/* Opened from its icon, the iPad draws the page behind the top bar but can cut it short by the same amount, and clips
+   anything fixed or hidden beyond that. So here the page itself is given the screen's real height (--screen, from app.js). */
+.installed, .installed body { height: var(--screen, 100vh); overflow: visible; }
+.installed body { position: relative; touch-action: none; }
+.installed #photo, .installed #app, .installed #idle, .installed #sheet, .installed #alarm { position: absolute; }
+.installed #photo, .installed #app, .installed #sheet, .installed #alarm { bottom: auto; height: var(--screen, 100vh); }
+.installed #playlists { touch-action: pan-x; }
+.installed #cards, .installed #sheetBox { touch-action: pan-y; }
 #left, #right { display: flex; flex-direction: column; min-height: 0; }
 #left { width: 30.500rem; }
 #right { width: 28rem; gap: 1.600rem; }

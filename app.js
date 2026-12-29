@@ -294,7 +294,7 @@ function openSettings() {
     if (Spotify.signedIn()) add('Sign out of Spotify', () => { Spotify.signOut(); showMusic(); closeSheet(); }, ' danger');
     else if (Spotify.clientId()) add('Connect Spotify', () => Spotify.signIn());
     add($('photoImg').src ? 'Change photo' : 'Choose a family photo', () => $('photoFile').click());
-    add(store.get('full') ? 'Turn off full screen' : 'Full screen', () => {
+    if (document.fullscreenEnabled || document.webkitFullscreenEnabled) add(store.get('full') ? 'Turn off full screen' : 'Full screen', () => {
       const on = !store.get('full');
       store.set('full', on || null);
       closeSheet();
@@ -304,7 +304,8 @@ function openSettings() {
     add('Show the photo now', () => { closeSheet(); goIdle(); });
     const names = el('div', 'chips');
     Object.keys(PREVIEWS).forEach(n => { const b = el('button', 'chip', n); b.onclick = () => { preview = n; previewEnds = Date.now() + 20000; closeSheet(); updateSky(); }; names.appendChild(b); });
-    box.append(row, el('p', 'note', 'Play a weather effect for 20 seconds'), names, el('p', 'note', 'Your photo and sign-ins stay on this iPad. Weather by Open-Meteo.'));
+    box.append(row, el('p', 'note', 'Play a weather effect for 20 seconds'), names, el('p', 'note', 'Your photo and sign-ins stay on this iPad. Weather by Open-Meteo.'),
+      el('p', 'note', `Screen ${screen.width} x ${screen.height}, page ${window.innerWidth} x ${window.innerHeight} / ${root.clientHeight} / ${$('photo').clientHeight}${installed ? ', from its icon' : ''}`));
   });
 }
 $('settingsBtn').onclick = openSettings;
@@ -521,6 +522,27 @@ async function stayAwake() {
 
 // ------------------------------------------------------------- full screen
 const root = document.documentElement;
+const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+/** The screen's real size the way it's being held: iPads always report it as if upright. */
+function screenHeight() {
+  const long = Math.max(screen.width, screen.height), short = Math.min(screen.width, screen.height);
+  return matchMedia('(orientation: landscape)').matches ? short : long;
+}
+const missing = () => screenHeight() - Math.min(window.innerHeight, root.clientHeight);
+function fitScreen() {
+  if (!installed) return;
+  root.classList.add('installed');
+  root.style.setProperty('--screen', screenHeight() + 'px');
+  if (missing() > 0) { // nudges the iPad into measuring again
+    const view = document.querySelector('meta[name=viewport]'), was = view.content;
+    view.content = was.replace('cover', 'auto');
+    requestAnimationFrame(() => { view.content = was; });
+  }
+  window.scrollTo(0, 0);
+  frost(); placeGlass();
+}
+window.addEventListener('scroll', () => { if (installed && window.scrollY) window.scrollTo(0, 0); });
+window.addEventListener('orientationchange', () => setTimeout(fitScreen, 400));
 const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 /** Hides the iPad's top bar. Only allowed straight after a tap. */
 async function goFull() {
@@ -544,7 +566,7 @@ function tick() {
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
-  touched(); stayAwake(); poll();
+  touched(); stayAwake(); poll(); fitScreen();
   if (sheetPoll) sheetPoll();
   if (Date.now() - weatherAt > 600000) loadWeather();
   loadEvents();
@@ -552,6 +574,7 @@ document.addEventListener('visibilitychange', () => {
 (async () => {
   setText('place', CONFIG.place.name);
   document.querySelectorAll('#fog canvas').forEach(c => c.getContext('2d').drawImage(CLOUD_BANK, 0, 0));
+  fitScreen(); setTimeout(fitScreen, 800);
   applyColour(); drawTimers(); placeGlass(); tick();
   setInterval(tick, 250);
   drawDays(); loadEvents();
